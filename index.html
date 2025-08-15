@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neon Weather</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #0d0d0d;
+        color: #00fff7;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+        text-align: center;
+    }
+    h1 {
+        text-shadow: 0 0 10px #00fff7, 0 0 20px #00fff7, 0 0 30px #00fff7;
+    }
+    input, button {
+        padding: 10px;
+        margin: 5px;
+        border: none;
+        border-radius: 5px;
+        outline: none;
+    }
+    input {
+        background: #111;
+        color: #00fff7;
+        box-shadow: 0 0 10px #00fff7;
+    }
+    button {
+        background: #00fff7;
+        color: #0d0d0d;
+        font-weight: bold;
+        cursor: pointer;
+        box-shadow: 0 0 10px #00fff7;
+    }
+    button:hover {
+        background: #ff00ff;
+        color: #fff;
+        box-shadow: 0 0 20px #ff00ff;
+    }
+    #weatherOutput {
+        margin-top: 20px;
+        text-shadow: 0 0 5px #00fff7;
+    }
+</style>
+</head>
+<body>
+
+<h1 id="title">Neon Weather</h1>
+
+<button onclick="setLanguage('en')">English</button>
+<button onclick="setLanguage('de')">Deutsch</button>
+<br>
+<input type="text" id="cityInput" placeholder="Enter city">
+<button onclick="getWeather()">Show Weather</button>
+
+<div id="weatherOutput"></div>
+
+<script>
+let lang = 'en';
+
+function setLanguage(l){
+    lang = l;
+    document.getElementById('title').innerText = (lang==='en') ? 'Neon Weather' : 'Neon Wetter';
+    document.getElementById('cityInput').placeholder = (lang==='en') ? 'Enter city' : 'Stadt eingeben';
+    document.getElementById('weatherOutput').innerHTML = '';
+}
+
+function getWeather(){
+    const city = document.getElementById('cityInput').value;
+    const apiKey = "8a1c091d28e4e65f2e80142866a8899f";
+    const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&units=metric&appid=${apiKey}&lang=${lang}`;
+
+    fetch(url)
+    .then(res => res.json())
+    .then(data => {
+        if(data.cod === 200){
+            document.getElementById('weatherOutput').innerHTML = `
+                <p>${(lang==='en') ? 'City' : 'Stadt'}: ${data.name}</p>
+                <p>${(lang==='en') ? 'Temperature' : 'Temperatur'}: ${data.main.temp} °C</p>
+                <p>${(lang==='en') ? 'Weather' : 'Wetter'}: ${data.weather[0].description}</p>
+            `;
+        } else {
+            document.getElementById('weatherOutput').innerText = (lang==='en') ? 'City not found' : 'Stadt nicht gefunden';
+        }
+    })
+    .catch(() => {
+        document.getElementById('weatherOutput').innerText = (lang==='en') ? 'Error fetching data' : 'Fehler beim Laden';
+    });
+}
+</script>
+
+</body>
+</html>
